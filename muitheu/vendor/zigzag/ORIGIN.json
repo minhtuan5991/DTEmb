@@ -1,0 +1,11 @@
+{
+  "name": "ZigZag CLI",
+  "version": "0.1.18",
+  "source": "https://github.com/simpsoka/zigzag/tree/v0.1.18",
+  "release": "https://github.com/simpsoka/zigzag/releases/tag/v0.1.18",
+  "asset": "ZigZag-0.1.18-x86_64-windows.zip",
+  "asset_sha256": "1ededf09e4389d70eca3856024fa57661cfb57c8daed590194af8617a5af5392",
+  "binary_sha256": "ea61958aadcb8e56ee75616ee5dd2570484e0a8010c030afd1683d41692140bb",
+  "license": "Apache-2.0",
+  "modifications": "Unmodified official CLI binary; Mũi Thêu supplies its own annotated SVG adapter."
+}

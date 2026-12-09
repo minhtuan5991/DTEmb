@@ -1,0 +1,10 @@
+{
+  "name": "Ink/Stitch",
+  "version": "3.3.0",
+  "release": "https://github.com/inkstitch/inkstitch/releases/tag/v3.3.0",
+  "asset": "inkstitch-v3.3.0-windows-64bit.zip",
+  "asset_sha256": "992a0aec0cf05ad3af1e68e89acd3a0ec65434f4e1d1a418eb54df106984addb",
+  "binary_sha256": "81cfcaae81598171b3889c28dd51322e510cf87a6ff81906af36e2ce5c0b3a8f",
+  "license": "GPL-3.0-or-later",
+  "modifications": "Unmodified upstream portable runtime; SVG/JSON CLI adapter is in M\u0169i Th\u00eau."
+}

@@ -1,0 +1,83 @@
+name: Windows release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build (vX.Y.Z)
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      QT_QPA_PLATFORM: offscreen
+      DTEMB_NO_UPDATE: '1'
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Skip a release already published
+        id: existing
+        shell: pwsh
+        run: |
+          $raw = gh api "repos/$env:GH_REPO/releases/tags/$env:RELEASE_TAG" 2>$null
+          if ($LASTEXITCODE -eq 0 -and -not ($raw | ConvertFrom-Json).draft) {
+            'published=true' >> $env:GITHUB_OUTPUT
+          } else { 'published=false' >> $env:GITHUB_OUTPUT }
+          exit 0
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: steps.existing.outputs.published != 'true'
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: steps.existing.outputs.published != 'true'
+        with:
+          python-version: '3.12'
+      - name: Check version and dependencies
+        if: steps.existing.outputs.published != 'true'
+        run: |
+          python -c "import os,tomllib; from muitheu import __version__; assert os.environ['RELEASE_TAG']=='v'+__version__; assert tomllib.load(open('pyproject.toml','rb'))['project']['version']==__version__"
+          if ($LASTEXITCODE -ne 0) { throw 'Version does not match tag.' }
+          python -m pip install -r requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Dependencies failed.' }
+          python tools/bootstrap_vendor.py
+          if ($LASTEXITCODE -ne 0) { throw 'Engine bootstrap failed.' }
+      - run: python -m pytest -q
+        if: steps.existing.outputs.published != 'true'
+      - name: Build and verify portable app
+        if: steps.existing.outputs.published != 'true'
+        run: |
+          powershell -NoProfile -File tools/build.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+          .venv/Scripts/python.exe tools/verify_frozen_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Frozen source check failed.' }
+          .venv/Scripts/python.exe tools/verify_packaged.py
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged tests failed.' }
+          .venv/Scripts/python.exe tools/verify_portable.py
+          if ($LASTEXITCODE -ne 0) { throw 'Portable tests failed.' }
+      - name: Upload verified assets and publish
+        if: steps.existing.outputs.published != 'true'
+        run: |
+          $version = $env:RELEASE_TAG.Substring(1)
+          $prior = gh api "repos/$env:GH_REPO/releases/tags/$env:RELEASE_TAG" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:RELEASE_TAG --draft --verify-tag --title "DTEmb $version" --notes-file docs/CHANGELOG.md
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot create draft release.' }
+          } elseif (-not ($prior | ConvertFrom-Json).draft) { throw 'Release was already published; refusing overwrite.' }
+          gh release upload $env:RELEASE_TAG "release/DTEmb-$version-Windows-x64.zip" "release/SHA256SUMS-$version.json" release/update.json --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Asset upload failed; draft remains unpublished.' }
+          $metadata = gh api "repos/$env:GH_REPO/releases/tags/$env:RELEASE_TAG" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot verify uploaded release.' }
+          $archive = $metadata.assets | Where-Object name -eq "DTEmb-$version-Windows-x64.zip"
+          $expected = Get-Content -Raw "release/SHA256SUMS-$version.json" | ConvertFrom-Json
+          if ($archive.digest -ne ('sha256:'+$expected.sha256) -or $archive.size -ne $expected.bytes) { throw 'Uploaded asset hash/size mismatch.' }
+          gh release edit $env:RELEASE_TAG --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }

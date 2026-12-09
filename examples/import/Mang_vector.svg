@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkstitch="http://inkstitch.org/namespace" width="60mm" height="40mm" viewBox="0 0 60 40">
+<path id="green-ring" fill="#285b4b" fill-rule="evenodd" inkstitch:angle="0" d="M0 0H28V40H0Z M8 8V32H20V8Z"/>
+<rect id="white-island" x="10" y="17" width="8" height="6" fill="#ffffff"/>
+<rect id="orange" x="36" width="24" height="40" fill="#eb9b38" inkstitch:angle="-30"/>
+<rect id="green-cap" x="36" width="24" height="7" fill="#285b4b" inkstitch:angle="60"/>
+</svg>

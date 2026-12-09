@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muitheu"
+version = "0.8.0"
+description = "Ứng dụng Windows số hóa ảnh và SVG/PDF vector thành mẫu thêu"
+requires-python = ">=3.12"
+dependencies = [
+  "PySide6-Essentials>=6.8,<7", "Pillow>=11,<14", "numpy>=2,<3",
+  "opencv-python-headless>=4.10,<6", "shapely>=2.1,<3", "pyembroidery==1.5.1", "reportlab>=4.4,<6",
+  "svgelements==1.9.6", "defusedxml==0.7.1", "pypdf==7.2.0"
+]
+
+[project.scripts]
+muitheu = "muitheu.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["muitheu*"]
+
+[tool.setuptools.package-data]
+muitheu = ["assets/*", "vendor/zigzag/*", "vendor/inkstitch/*", "vendor/inkstitch/runtime/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+
