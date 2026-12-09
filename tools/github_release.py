@@ -29,9 +29,12 @@ def api(path,method='GET',data=None,token=None):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('command',choices=['inspect','create','publish'])
-    parser.add_argument('--version');parser.add_argument('--notes-file',type=Path);args=parser.parse_args();token=credential()
-    user=api('/user',token=token)
-    if user['login'].lower()!='minhtuan5991':raise RuntimeError('Unexpected authenticated GitHub account.')
+    parser.add_argument('--version');parser.add_argument('--notes-file',type=Path)
+    parser.add_argument('--replace-draft-assets',action='store_true')
+    args=parser.parse_args();token=credential()
+    ci=os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_REPOSITORY')==REPO
+    user={'login':'github-actions[bot]','id':None} if ci else api('/user',token=token)
+    if not ci and user['login'].lower()!='minhtuan5991':raise RuntimeError('Unexpected authenticated GitHub account.')
     try:repo=api('/repos/'+REPO,token=token)
     except HTTPError as exc:
         if exc.code!=404:raise
@@ -61,7 +64,9 @@ def main():
             asset=existing[path.name]
             if asset.get('digest')==expected and asset['size']==path.stat().st_size:
                 print(json.dumps({'already_verified':path.name}),flush=True);continue
-            raise RuntimeError('Different draft asset already exists; refusing silent replacement: '+path.name)
+            if not args.replace_draft_assets:
+                raise RuntimeError('Different draft asset already exists; refusing silent replacement: '+path.name)
+            api('/repos/'+REPO+'/releases/assets/'+str(asset['id']),'DELETE',token=token)
         headers={'User-Agent':'DTEmb-maintainer','Authorization':'Bearer '+token,'Content-Type':'application/octet-stream',
                  'Content-Length':str(path.stat().st_size),'Accept':'application/vnd.github+json'}
         from urllib.parse import quote
