@@ -1,4 +1,4 @@
-# DTEmb 0.8.0
+# DTEmb 0.8.1
 
 Ứng dụng Windows tiếng Việt để số hóa ảnh và SVG/PDF vector thành file thêu. Các engine tạo mũi chạy cục bộ; chỉ tính năng cập nhật cần mạng. DTEmb mở tiếp dự án `.muitheu` của Mũi Thêu.
 
@@ -10,7 +10,7 @@
 - Máy Windows x64 khác: tải ZIP từ Releases, giải nén **toàn bộ**, rồi mở `DTEmb/DTEmb.exe`. Giữ nguyên tên thư mục `DTEmb` và thư mục `_internal` bên trong để cập nhật tự động hoạt động.
 - Không cần Python hay Inkscape trên máy sử dụng. Bản portable chưa ký số. Không chuyển riêng tệp EXE ra khỏi thư mục đã giải nén.
 
-Từ **0.8.0**, app tự kiểm tra bản ổn định trên GitHub sau khi mở và mỗi 6 giờ. Bản mới được tải và xác minh SHA-256 trong nền, rồi cài sau khi bạn đóng app qua luồng lưu mẫu bình thường. Vào **Trợ giúp → Cập nhật phiên bản…** để xem tiến độ, tắt tự cập nhật hoặc cập nhật và khởi động lại ngay. Bản 0.7.0 trở về trước cần tải 0.8.0 thủ công một lần.
+Từ **0.8.0**, app tự kiểm tra bản ổn định trên GitHub sau khi mở và mỗi 6 giờ. Bản mới được tải và xác minh SHA-256 trong nền, rồi cài sau khi bạn đóng app qua luồng lưu mẫu bình thường. Vào **Trợ giúp → Cập nhật phiên bản…** để xem tiến độ, tắt tự cập nhật hoặc cập nhật và khởi động lại ngay. Bản 0.7.0 trở về trước cần tải bản hiện tại thủ công một lần. **0.8.1** gọi PowerShell bằng đường dẫn Windows đầy đủ để cập nhật vẫn hoạt động khi PATH bị giới hạn.
 
 ## Làm một mẫu
 

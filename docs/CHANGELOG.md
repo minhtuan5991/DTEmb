@@ -1,5 +1,10 @@
 # Lịch sử DTEmb
 
+## 0.8.1
+
+- Gọi Windows PowerShell bằng đường dẫn hệ thống đầy đủ. Bước cài và dọn bản dự phòng không phụ thuộc PowerShell có trong PATH.
+- Kiểm chứng tải từ release công khai, giữ file người dùng, mở EXE mới và dọn bản dự phòng sau khởi động.
+
 ## 0.8.0
 
 - Repository công khai chính thức và cập nhật tự động qua GitHub Releases. Tải nền, kiểm tra SHA-256 và cài khi đóng app; có tùy chọn tắt hoặc khởi động lại để cập nhật.

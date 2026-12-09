@@ -202,6 +202,8 @@ def launch_installer(job_path,*,restart=False,finalize=False):
         (job_path.parent/'healthy.json').write_text(json.dumps({'version':__version__}),encoding='utf-8')
     else:
         job.update(pid=os.getpid(),restart=bool(restart));job_path.write_text(json.dumps(job,ensure_ascii=False,indent=2),encoding='utf-8')
-    args=['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(job_path.parent/'apply-update.ps1'),'-Job',str(job_path)]
+    powershell=Path(os.environ.get('SystemRoot',r'C:\Windows'))/'System32/WindowsPowerShell/v1.0/powershell.exe'
+    if not powershell.is_file():raise DigitizeError('Không tìm thấy Windows PowerShell để cài cập nhật.')
+    args=[str(powershell),'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(job_path.parent/'apply-update.ps1'),'-Job',str(job_path)]
     if finalize:args.append('-Finalize')
     subprocess.Popen(args,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)

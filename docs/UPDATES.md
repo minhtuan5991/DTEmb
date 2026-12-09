@@ -4,7 +4,7 @@ Repository chính thức: https://github.com/minhtuan5991/DTEmb. Các bộ porta
 
 ## Dành cho người dùng
 
-Tải ZIP tại [bản ổn định mới nhất](https://github.com/minhtuan5991/DTEmb/releases/latest), giải nén để có thư mục `DTEmb`, mở `DTEmb.exe` bên trong. Bản trước 0.8.0 chưa có bộ cập nhật, cần tải 0.8.0 thủ công lần đầu. Dự án `.muitheu` vẫn mở tiếp được.
+Tải ZIP tại [bản ổn định mới nhất](https://github.com/minhtuan5991/DTEmb/releases/latest), giải nén để có thư mục `DTEmb`, mở `DTEmb.exe` bên trong. Bản trước 0.8.0 chưa có bộ cập nhật, cần tải bản hiện tại thủ công lần đầu. Dự án `.muitheu` vẫn mở tiếp được. Bản 0.8.1 trở lên gọi PowerShell bằng đường dẫn hệ thống đầy đủ, hoạt động cả khi PATH không chứa thư mục PowerShell.
 
 Từ 0.8.0, mặc định app kiểm tra sau khi mở khoảng 6 giây và mỗi 6 giờ. Chỉ nhận release ổn định mới hơn, không nhận draft hoặc prerelease. Tải nền qua HTTPS, đối chiếu SHA-256/kích thước từ API GitHub và hash từng file sau giải nén. Mất mạng hoặc lỗi tải không khóa tính năng thêu. Không cần đăng nhập GitHub.
 

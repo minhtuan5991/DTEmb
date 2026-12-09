@@ -135,6 +135,19 @@ def test_preferences_and_stale_marker_are_safe(tmp_path,monkeypatch):
     (updater.update_home()/'active-job.json').write_text(json.dumps({'job':str(tmp_path.parent/'outside.json')}))
     assert updater.pending_job(tmp_path/'DTEmb') is None
 
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows helper path')
+def test_installer_launch_uses_absolute_system_path_with_empty_path(tmp_path,monkeypatch):
+    monkeypatch.setenv('LOCALAPPDATA',str(tmp_path))
+    job=updater.update_home()/('c'*32)/'job.json';job.parent.mkdir(parents=True)
+    job.write_text(json.dumps({'version':__version__,'phase':'ready'}))
+    monkeypatch.setenv('PATH','')
+    calls=[];monkeypatch.setattr(updater.subprocess,'Popen',lambda args,**kw:calls.append((args,kw)))
+    updater.launch_installer(job)
+    executable=Path(calls[0][0][0])
+    assert executable.is_absolute() and executable.is_file()
+    assert executable.name=='powershell.exe' and 'WindowsPowerShell' in str(executable)
+    assert calls[0][1]['creationflags']==subprocess.CREATE_NO_WINDOW
+
 def test_manual_update_check_failure_does_not_lock_editor(qtbot,monkeypatch,tmp_path):
     monkeypatch.setenv('LOCALAPPDATA',str(tmp_path))
     from PySide6.QtWidgets import QMainWindow
