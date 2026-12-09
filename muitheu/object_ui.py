@@ -57,6 +57,7 @@ class ObjectPropertiesDialog(QDialog):
         self.add_optional(under,"compensation_left_mm","Bù phía A",0,1,0," mm",2,.05)
         self.add_optional(under,"compensation_right_mm","Bù phía B",0,1,0," mm",2,.05)
         self.add_value(under,"overlap_mm","Chồng vào vùng thêu sau",0,1,0," mm",2,.05)
+        self.controls['overlap_mm'].setToolTip("Áp dụng mức lớn hơn giữa chồng mép toàn mẫu và giá trị riêng của vùng. Chỉ lấn vào mảng tiếp giáp sẽ thêu sau.")
         under.addRow(label("Tatami: A/B là hai đầu hàng kim theo góc phủ. Satin: A/B là biên xanh/biên vàng. Chồng mép chỉ dùng cho Tatami, vào vùng nằm sát và thêu sau; giữ nền và lỗ rỗng.","muted",True))
         self.lock=combo((("Theo toàn mẫu",None),("Bật",True),("Tắt",False)))
         self.trim=combo((("Theo toàn mẫu",None),("Bật",True),("Tắt",False)))

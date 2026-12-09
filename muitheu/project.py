@@ -21,11 +21,14 @@ def save_project(path: str | Path, artwork: Artwork, settings: Settings, layers:
     settings.validate()
     for region in artwork.regions:
         region.validate()
+    stored_settings=settings.to_dict()
+    schema=4 if settings.seam_overlap_mm else 3
+    if not settings.seam_overlap_mm:stored_settings.pop('seam_overlap_mm')
     data = {
-        "format": "muitheu", "version": 3,
+        "format": "muitheu", "version": schema,
         "image_png": base64.b64encode(png_bytes(artwork.image)).decode("ascii"),
         "source_name": artwork.source_name, "original_size": artwork.original_size, "crop_box": artwork.crop_box,
-        "settings": settings.to_dict(), "layers": [asdict(layer) for layer in layers],
+        "settings": stored_settings, "layers": [asdict(layer) for layer in layers],
         "regions": [{"id": r.id, "layer_id": r.layer_id, "wkb": r.geometry_px.wkb_hex,
                      "stitch_type": r.stitch_type, "angle_deg": r.angle_deg, "style": asdict(r.style),
                      "entry_px":r.entry_px,"exit_px":r.exit_px,"satin_rails":r.satin_rails,
@@ -53,7 +56,7 @@ def load_project(path: str | Path) -> tuple[Artwork, Settings]:
         if Path(path).stat().st_size > 40_000_000:
             raise DigitizeError("Dự án lớn hơn giới hạn 40 MB.")
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        if data.get("format") != "muitheu" or data.get("version") not in (1,2,3):
+        if data.get("format") != "muitheu" or data.get("version") not in (1,2,3,4):
             raise DigitizeError("Định dạng hoặc phiên bản dự án chưa được hỗ trợ.")
         settings = Settings(**data["settings"])
         settings.validate()

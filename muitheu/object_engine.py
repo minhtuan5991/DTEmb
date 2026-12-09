@@ -21,7 +21,7 @@ from .object_ops import automatic_rails,asymmetric_expand,polygons,sample_path,s
 
 
 def needed(artwork,settings):
-    return settings.optimize_connections or any(r.style!=RegionStyle() or r.entry_px is not None or r.exit_px is not None
+    return bool(settings.seam_overlap_mm) or settings.optimize_connections or any(r.style!=RegionStyle() or r.entry_px is not None or r.exit_px is not None
         or r.satin_rails is not None or r.run_paths is not None or r.satin_paths is not None for r in artwork.regions)
 
 
@@ -91,7 +91,11 @@ def effective_shapes(artwork,settings,layers,regions=None,cancel=None):
         source=dict(zip((r.id for r in artwork.regions),_condition_shapes(artwork,settings.width_mm,cancel)))
     else:source={r.id:affinity.scale(r.geometry_px,scale,scale,origin=(0,0)) for r in artwork.regions}
     active={l.id:l for l in layers if l.enabled};result={};rails={}
-    order=[r for r in (regions or artwork.regions) if r.layer_id in active]
+    order=[r for r in (regions if regions is not None else ordered_regions(artwork.regions,layers,settings.optimize_connections,cancel)) if r.layer_id in active]
+    overlap_tree=None
+    if settings.seam_overlap_mm or any(r.style.overlap_mm for r in order):
+        from shapely import STRtree
+        overlap_tree=STRtree([source[r.id] for r in order])
     for i,r in enumerate(order):
         check_cancel(cancel)
         cfg=resolved(r,settings);shape=source[r.id];style=r.style;angle=angle_of(r,active[r.layer_id],cfg)
@@ -113,9 +117,18 @@ def effective_shapes(artwork,settings,layers,regions=None,cancel=None):
                 shape=asymmetric_expand(shape,cfg.pull_compensation_mm if left is None else left,
                                         cfg.pull_compensation_mm if right is None else right,angle)
             elif cfg.pull_compensation_mm:shape=shape.buffer(cfg.pull_compensation_mm,join_style=2)
-        if style.overlap_mm and mode=="tatami":
-            neighbors=[source[n.id] for n in order[i+1:] if source[n.id].distance(source[r.id])<=style.overlap_mm+.001]
-            if neighbors:shape=shape.union(source[r.id].buffer(style.overlap_mm).intersection(unary_union(neighbors)))
+        overlap=max(settings.seam_overlap_mm,style.overlap_mm)
+        if overlap and mode=="tatami":
+            # Only a later, enabled touching region can cover this extra strip.
+            # Never bridge a deliberate gap or enlarge the exterior silhouette.
+            neighbors=[];base=source[r.id]
+            for j in overlap_tree.query(base):
+                if int(j)<=i:continue
+                neighbor=source[order[int(j)].id]
+                if neighbor.area+1e-10<resolved(order[int(j)],settings).min_area_mm2:continue
+                contact=base.intersection(neighbor)
+                if contact.area>1e-10 or contact.length>1e-5:neighbors.append(neighbor)
+            if neighbors:shape=shape.union(base.buffer(overlap).intersection(unary_union(neighbors)))
         elif style.overlap_mm:
             raise DigitizeError("Chồng mép riêng áp dụng cho Tatami. Với Satin, chỉnh hai biên hoặc bù hai bên.")
         result[r.id]=shape
@@ -304,6 +317,7 @@ def generate_plan(artwork,settings,*,layers=None,cancel=None,progress=None):
         raise DigitizeError("Vùng sau bù co/chồng mép vượt khung; chọn khung lớn hơn hoặc giảm bù.")
     unknown=[r.id for r in order if r.satin_paths and r.style.underlay_mode=='font' and any(r.font_underlay.values())]
     info=dict(info,object_properties=True,underlay_separated=not unknown,unknown_underlay_regions=unknown,optimized_connections=settings.optimize_connections,
+              seam_overlap_mm=settings.seam_overlap_mm,
               region_order=[r.id for r in order],region_stitch_types=modes,
               region_angles={r.id:angle_of(r,layer_map[r.layer_id],configs[r.id]) for r in order})
     if splits:warnings.append(f"Đã chia {splits} mũi theo giới hạn riêng của vùng.")

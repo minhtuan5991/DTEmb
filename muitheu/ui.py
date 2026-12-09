@@ -327,14 +327,14 @@ class MainWindow(EditorMixin, ProductivityMixin, QMainWindow):
                         pull_compensation_mm=self.pull_spin.value(), satin_spacing_mm=self.satin_spacing_spin.value(),
                         satin_max_length_mm=self.satin_length_spin.value(),
                         connector_policy="short" if self.connector_check.isChecked() else "legacy",
-                        optimize_connections=self.optimize_check.isChecked())
+                        optimize_connections=self.optimize_check.isChecked(),seam_overlap_mm=self.seam_spin.value())
 
     def apply_settings(self, settings):
         pairs = ((self.width_spin, settings.width_mm), (self.colors_spin, settings.colors),
                  (self.spacing_spin, settings.row_spacing_mm), (self.length_spin, settings.stitch_length_mm),
                  (self.angle_spin, settings.angle_deg), (self.area_spin, settings.min_area_mm2),
                  (self.pull_spin, settings.pull_compensation_mm), (self.satin_spacing_spin, settings.satin_spacing_mm),
-                 (self.satin_length_spin, settings.satin_max_length_mm))
+                 (self.satin_length_spin, settings.satin_max_length_mm),(self.seam_spin,settings.seam_overlap_mm))
         for widget, value in pairs:
             with QSignalBlocker(widget):
                 widget.setValue(value)
@@ -371,7 +371,7 @@ class MainWindow(EditorMixin, ProductivityMixin, QMainWindow):
         self.advanced_engine_button.setVisible(not advanced and unsupported)
         if engine == "zigzag" and self.artwork:
             from .object_engine import needed
-            self.advanced_engine_button.setVisible(needed(self.artwork, self.settings()))
+            self.advanced_engine_button.setVisible(needed(self.artwork, replace(self.settings(),seam_overlap_mm=0)))
         self.restore_tatami_button.setVisible(not advanced and unsupported)
         imported = bool(self.artwork and self.artwork.vector_info.get("direct_geometry"))
         self.colors_spin.setEnabled(not imported and not self.exporting)

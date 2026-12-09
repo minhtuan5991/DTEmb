@@ -188,7 +188,7 @@ def pending_job(install_root):
         if path.name!='job.json' or path.stat().st_size>10000:return None
         job=json.loads(path.read_text(encoding='utf-8-sig'))
         if Path(job['install']).resolve()!=Path(install_root).resolve():return None
-        if job.get('phase')=='ready' and Path(job['stage']).is_dir():return path
+        if job.get('phase')=='ready' and version_tuple(job['version'])>version_tuple(__version__) and Path(job['stage']).is_dir():return path
         if job.get('phase')=='installed' and job.get('version')==__version__:return path
     except (OSError,ValueError,KeyError,TypeError):pass
     return None

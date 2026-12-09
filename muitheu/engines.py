@@ -26,6 +26,28 @@ def generate_plan(artwork: Artwork, settings: Settings, *, layers: list[Layer] |
     for region in artwork.regions:
         region.validate()
     from .object_engine import needed
+    if settings.engine=='zigzag' and settings.seam_overlap_mm:
+        from copy import deepcopy
+        from dataclasses import replace
+        from shapely import affinity
+        base=replace(settings,seam_overlap_mm=0)
+        if not needed(artwork,base):
+            from .object_engine import effective_shapes,ordered_regions
+            from .zigzag_engine import generate_plan as advanced
+            selected=artwork.layers if layers is None else layers
+            factor=settings.width_mm/artwork.image.width
+            eligible=[r for r in artwork.regions if r.geometry_px.area*factor*factor>=settings.min_area_mm2]
+            order=ordered_regions(eligible,selected,False,cancel)
+            # ZigZag still applies its own pull compensation. Prepare overlap only.
+            shapes,_=effective_shapes(artwork,replace(settings,pull_compensation_mm=0),selected,order,cancel)
+            scale=artwork.image.width/settings.width_mm
+            prepared=replace(artwork,geometry_edited=True,regions=[
+                replace(r,geometry_px=affinity.scale(shapes[r.id],scale,scale,origin=(0,0))) if r.id in shapes else r
+                for r in artwork.regions])
+            plan=advanced(prepared,base,layers=selected,cancel=cancel,progress=progress)
+            plan.artwork=artwork;plan.settings=deepcopy(settings)
+            plan.engine_info=dict(plan.engine_info,seam_overlap_mm=settings.seam_overlap_mm)
+            return plan
     if needed(artwork,settings):
         from .object_engine import generate_plan as objects
         plan=objects(artwork,settings,layers=layers,cancel=cancel,progress=progress)

@@ -40,6 +40,7 @@ class Settings:
     satin_max_length_mm: float = 7.0
     connector_policy: str = "legacy"
     optimize_connections: bool = False
+    seam_overlap_mm: float = 0.0
 
     def validate(self) -> None:
         ranges = {
@@ -51,6 +52,7 @@ class Settings:
             "hoop_width_mm": (10, 500, "Chiều rộng khung không hợp lệ."),
             "hoop_height_mm": (10, 500, "Chiều cao khung không hợp lệ."),
             "pull_compensation_mm": (0, 1, "Bù co rút phải từ 0 đến 1 mm mỗi bên."),
+            "seam_overlap_mm": (0, 1, "Chồng mép phải từ 0 đến 1 mm."),
             "satin_spacing_mm": (0.2, 2, "Khoảng Satin phải từ 0,2 đến 2 mm."),
             "satin_max_length_mm": (1, 12, "Chiều dài Satin tối đa phải từ 1 đến 12 mm."),
         }

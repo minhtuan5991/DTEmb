@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "muitheu"
-version = "0.8.1"
+version = "0.8.2"
 description = "Ứng dụng Windows số hóa ảnh và SVG/PDF vector thành mẫu thêu"
 requires-python = ">=3.12"
 dependencies = [

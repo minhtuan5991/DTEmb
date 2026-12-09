@@ -1,5 +1,11 @@
 # Lịch sử DTEmb
 
+## 0.8.2
+
+- Kiểm tra cập nhật khi mở app, hiện popup Cập nhật ngay / Cập nhật sau. Để sau hoặc đóng popup không tải/cài âm thầm khi thoát; nhắc lại ở phiên kế tiếp. Cập nhật ngay giữ luồng hỏi lưu mẫu trước khi khởi động lại.
+- Chống hở mép theo thứ tự lớp: Tatami thêu trước lấn vào mảng tiếp giáp thêu sau, mặc định 0,20 mm cho ảnh mới. Không nở biên ngoài, lấp lỗ rỗng hoặc nối khe tách có chủ đích. Có hiệu lực trong file xuất ở cả ba engine.
+- Giữ đường kim dự án cũ khi thông số chồng mép mới chưa được bật; tránh đề nghị cài bản đã tải cũ hơn hoặc bằng phiên bản hiện tại.
+
 ## 0.8.1
 
 - Gọi Windows PowerShell bằng đường dẫn hệ thống đầy đủ. Bước cài và dọn bản dự phòng không phụ thuộc PowerShell có trong PATH.

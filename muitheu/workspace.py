@@ -185,6 +185,11 @@ def build_workspace(window):
     w.resegment_button = button("Tách lại màu từ ảnh gốc", w.refresh_segmentation, kind="quiet",
                                tooltip="Áp dụng cách tách màu mới cho dự án đang mở. Đặt lại màu, thứ tự chỉ và loại mũi riêng của từng vùng; không ghi đè file đã lưu.")
     left.addWidget(w.resegment_button)
+    w.seam_spin=number(0,1,.2," mm",2,.05)
+    w.seam_spin.setAccessibleName("Chồng mép chống hở vải")
+    w.seam_spin.setToolTip("Lớp Tatami thêu trước lấn vào lớp thêu sau ở mép tiếp giáp. 0 để tắt; gợi ý 0,15–0,30 mm. Không làm nở đường biên ngoài. Giá trị riêng từng vùng có thể tăng thêm mức chồng mép.")
+    w.seam_spin.valueChanged.connect(w.changed)
+    left.addLayout(vertical_field("Chống hở mép · lớp thêu trước",w.seam_spin))
     left.addWidget(_rule())
     w.advanced_section = CollapsibleSection("Mũi lót, bù co và vải")
     advanced = w.advanced_section.body_layout
