@@ -46,22 +46,29 @@ def main():
         print(json.dumps({'repository':repo['html_url'],'created_or_ready':True}));return
     if not args.version or not args.notes_file:parser.error('publish requires --version and --notes-file')
     root=Path(__file__).resolve().parents[1];tag='v'+args.version
-    try:release=api('/repos/'+REPO+'/releases/tags/'+tag,token=token)
-    except HTTPError as exc:
-        if exc.code!=404:raise
+    # The tag endpoint only returns published releases. List authenticated drafts too.
+    release=next((r for r in api('/repos/'+REPO+'/releases?per_page=100',token=token) if r['tag_name']==tag),None)
+    if release is None:
         release=api('/repos/'+REPO+'/releases','POST',{'tag_name':tag,'target_commitish':'main','name':'DTEmb '+args.version,
                     'body':args.notes_file.read_text(encoding='utf-8'),'draft':True,'prerelease':False},token)
     if not release['draft']:raise RuntimeError('Refusing to overwrite an already published release.')
     paths=[root/f'release/DTEmb-{args.version}-Windows-x64.zip',root/f'release/SHA256SUMS-{args.version}.json',root/'release/update.json']
     existing={a['name']:a for a in release['assets']}
     for path in paths:
-        if path.name in existing:raise RuntimeError('Release asset already exists: '+path.name)
+        from hashlib import file_digest
+        with path.open('rb') as source:expected='sha256:'+file_digest(source,'sha256').hexdigest()
+        if path.name in existing:
+            asset=existing[path.name]
+            if asset.get('digest')==expected and asset['size']==path.stat().st_size:
+                print(json.dumps({'already_verified':path.name}),flush=True);continue
+            raise RuntimeError('Different draft asset already exists; refusing silent replacement: '+path.name)
         headers={'User-Agent':'DTEmb-maintainer','Authorization':'Bearer '+token,'Content-Type':'application/octet-stream',
                  'Content-Length':str(path.stat().st_size),'Accept':'application/vnd.github+json'}
         from urllib.parse import quote
         url=release['upload_url'].split('{')[0]+'?name='+quote(path.name)
         with path.open('rb') as stream:
             with urlopen(Request(url,data=stream,headers=headers,method='POST'),timeout=900) as response:asset=json.load(response)
+        if asset.get('digest')!=expected or asset['size']!=path.stat().st_size:raise RuntimeError('Uploaded asset hash/size mismatch.')
         print(json.dumps({'uploaded':path.name,'bytes':asset['size'],'digest':asset.get('digest')}),flush=True)
     release=api('/repos/'+REPO+'/releases/'+str(release['id']),'PATCH',{'draft':False,'make_latest':'true'},token)
     print(json.dumps({'published':release['html_url']}),flush=True)

@@ -67,14 +67,20 @@ jobs:
         if: steps.existing.outputs.published != 'true'
         run: |
           $version = $env:RELEASE_TAG.Substring(1)
-          $prior = gh api "repos/$env:GH_REPO/releases/tags/$env:RELEASE_TAG" 2>$null
-          if ($LASTEXITCODE -ne 0) {
+          $releases = gh api "repos/$env:GH_REPO/releases?per_page=100" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot list releases.' }
+          $prior = $releases | Where-Object tag_name -eq $env:RELEASE_TAG | Select-Object -First 1
+          if (-not $prior) {
             gh release create $env:RELEASE_TAG --draft --verify-tag --title "DTEmb $version" --notes-file docs/CHANGELOG.md
             if ($LASTEXITCODE -ne 0) { throw 'Cannot create draft release.' }
-          } elseif (-not ($prior | ConvertFrom-Json).draft) { throw 'Release was already published; refusing overwrite.' }
+            $releases = gh api "repos/$env:GH_REPO/releases?per_page=100" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot find created draft.' }
+            $prior = $releases | Where-Object tag_name -eq $env:RELEASE_TAG | Select-Object -First 1
+          }
+          if (-not $prior -or -not $prior.draft) { throw 'No editable draft; refusing overwrite.' }
           gh release upload $env:RELEASE_TAG "release/DTEmb-$version-Windows-x64.zip" "release/SHA256SUMS-$version.json" release/update.json --clobber
           if ($LASTEXITCODE -ne 0) { throw 'Asset upload failed; draft remains unpublished.' }
-          $metadata = gh api "repos/$env:GH_REPO/releases/tags/$env:RELEASE_TAG" | ConvertFrom-Json
+          $metadata = gh api "repos/$env:GH_REPO/releases/$($prior.id)" | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Cannot verify uploaded release.' }
           $archive = $metadata.assets | Where-Object name -eq "DTEmb-$version-Windows-x64.zip"
           $expected = Get-Content -Raw "release/SHA256SUMS-$version.json" | ConvertFrom-Json
