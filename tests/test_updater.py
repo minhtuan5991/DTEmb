@@ -149,3 +149,13 @@ def test_manual_update_check_failure_does_not_lock_editor(qtbot,monkeypatch,tmp_
     controller.check();qtbot.waitUntil(lambda:not controller.busy,timeout=5000)
     assert 'mới nhất' in controller.message and controller.root is None
     controller.show();assert controller.dialog.isVisible();controller.dialog.close()
+
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows PowerShell 5.1 compatibility')
+def test_release_and_update_scripts_parse_in_windows_powershell():
+    root=Path(__file__).resolve().parents[1]
+    for path in (root/'tools/build.ps1',root/'tools/clean_workspace.ps1',root/'muitheu/assets/apply-update.ps1'):
+        script='$tokens=$null;$errors=$null;[System.Management.Automation.Language.Parser]::ParseFile($args[0],[ref]$tokens,[ref]$errors) | Out-Null;if ($errors.Count) { $errors | Out-String | Write-Output;exit 1 }'
+        # Quote the path as a PowerShell string literal.
+        command=script.replace('$args[0]',"'"+str(path).replace("'","''")+"'")
+        result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',command],capture_output=True,timeout=30)
+        assert result.returncode==0,(path.name,result.stdout,result.stderr)
